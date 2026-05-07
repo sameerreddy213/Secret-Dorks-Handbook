@@ -1,114 +1,103 @@
 # 🛡️ Ultimate Guide to Finding Leaked API Keys & Secrets
 
-This repository is a comprehensive resource for security professionals and researchers to identify hardcoded API keys, tokens, and secrets in public repositories. It combines **GitHub Search Dorks** with **Advanced Regular Expressions (Regex)**.
+This repository is a professional-grade handbook for identifying hardcoded credentials in public repositories. It combines advanced GitHub search syntax ("Dorks") with precise Regular Expressions (Regex) to help security researchers and OSINT professionals find and secure leaked secrets.
 
 ---
 
-## 🔍 The Search Logic
-To find a secret, we combine three elements:
-`[Path Filter] AND [Variable Name] AND [Secret Signature]`
+## 🛠️ The "Mega-Dork" Structure
 
-### 1. Common File Paths (`path:`)
-Secrets are most commonly leaked in these extensions:
-`.env`, `.json`, `.yml`, `.yaml`, `.config`, `.conf`, `.txt`, `.log`, `.xml`, `.properties`, `.sql`, `.bak`
+Each query below is built using a "Universal Filter" that scans over **20 file extensions** and **13 common variable names** to maximize results while minimizing false positives.
 
-### 2. Common Variable Names (`Keynames`)
-Search for these terms to find where keys are assigned:
-`api_key`, `access_token`, `secret_key`, `auth_token`, `app_secret`, `bearer`, `private_key`
+**The Universal Base Filter:**
+`(path:*.xml OR path:*.json OR path:*.properties OR path:*.sql OR path:*.txt OR path:*.log OR path:*.tmp OR path:*.backup OR path:*.bak OR path:*.enc OR path:*.yml OR path:*.yaml OR path:*.toml OR path:*.ini OR path:*.config OR path:*.conf OR path:*.cfg OR path:*.env OR path:*.envrc OR path:*.prod OR path:*.secret OR path:*.private OR path:*.key) AND (access_key OR secret_key OR access_token OR api_key OR apikey OR api_secret OR apiSecret OR app_secret OR application_key OR app_key OR appkey OR auth_token OR authsecret)`
 
 ---
 
-## 🚀 Service-Specific Search Guide
+## 🚀 Ready-to-Use Mega Dorks (Copy & Paste)
 
-### ☁️ Cloud & AI Infrastructure
+### 1. OpenAI (GPT-4 / ChatGPT)
+*   **Target:** `sk-` (User) and `sk-proj-` (Project) keys.
+```text
+(path:*.xml OR path:*.json OR path:*.properties OR path:*.sql OR path:*.txt OR path:*.log OR path:*.tmp OR path:*.backup OR path:*.bak OR path:*.enc OR path:*.yml OR path:*.yaml OR path:*.toml OR path:*.ini OR path:*.config OR path:*.conf OR path:*.cfg OR path:*.env OR path:*.envrc OR path:*.prod OR path:*.secret OR path:*.private OR path:*.key) AND (access_key OR secret_key OR access_token OR api_key OR apikey OR api_secret OR apiSecret OR app_secret OR application_key OR app_key OR appkey OR auth_token OR authsecret) AND ("sk-" AND (openai OR gpt))
+```
 
-#### **Google / Gemini / Firebase**
-*   **Logic:** Almost all Google services use the `AIza` prefix.
-*   **GitHub Dork:** `(path:*.env OR path:*.json) AND "GEMINI_API_KEY" AND AIza`
-*   **Regex:** `/AIza[0-9A-Za-z\-_]{35}/`
+### 2. Google / Gemini / GCP
+*   **Target:** Google Cloud Platform, YouTube, Maps, and Gemini keys.
+```text
+(path:*.xml OR path:*.json OR path:*.properties OR path:*.sql OR path:*.txt OR path:*.log OR path:*.tmp OR path:*.backup OR path:*.bak OR path:*.enc OR path:*.yml OR path:*.yaml OR path:*.toml OR path:*.ini OR path:*.config OR path:*.conf OR path:*.cfg OR path:*.env OR path:*.envrc OR path:*.prod OR path:*.secret OR path:*.private OR path:*.key) AND (access_key OR secret_key OR access_token OR api_key OR apikey OR api_secret OR apiSecret OR app_secret OR application_key OR app_key OR appkey OR auth_token OR authsecret) AND (AIza AND Google)
+```
 
-#### **OpenAI (ChatGPT)**
-*   **Logic:** Standard keys start with `sk-`. Newer project keys start with `sk-proj-`.
-*   **GitHub Dork:** `path:*.env AND "openai" AND "sk-"`
-*   **Regex:** `/sk-[a-zA-Z0-9]{48}/` or `/sk-proj-[A-Za-z0-9_\-]{48,}/`
+### 3. GitHub Tokens
+*   **Target:** Personal Access Tokens, OAuth, and Server-to-Server tokens.
+```text
+(path:*.xml OR path:*.json OR path:*.properties OR path:*.sql OR path:*.txt OR path:*.log OR path:*.tmp OR path:*.backup OR path:*.bak OR path:*.enc OR path:*.yml OR path:*.yaml OR path:*.toml OR path:*.ini OR path:*.config OR path:*.conf OR path:*.cfg OR path:*.env OR path:*.envrc OR path:*.prod OR path:*.secret OR path:*.private OR path:*.key) AND (access_key OR secret_key OR access_token OR api_key OR apikey OR api_secret OR apiSecret OR app_secret OR application_key OR app_key OR appkey OR auth_token OR authsecret) AND (("ghp_" OR "gho_" OR "ghu_" OR "ghs_" OR "ghr_") AND (Github OR OAuth))
+```
 
-#### **Amazon Web Services (AWS)**
-*   **Logic:** `AKIA` are long-term keys, `ASIA` are temporary tokens.
-*   **GitHub Dork:** `(path:*.aws/credentials) OR (AKIA AND secret_key)`
-*   **Regex:** `/(AKIA|ASIA|AROA|AIDA)[0-9A-Z]{16}/`
+### 4. Slack Tokens & Webhooks
+*   **Target:** Bot/User tokens (`xoxb`, `xoxp`) and Incoming Webhooks.
+```text
+(path:*.xml OR path:*.json OR path:*.properties OR path:*.sql OR path:*.txt OR path:*.log OR path:*.tmp OR path:*.backup OR path:*.bak OR path:*.enc OR path:*.yml OR path:*.yaml OR path:*.toml OR path:*.ini OR path:*.config OR path:*.conf OR path:*.cfg OR path:*.env OR path:*.envrc OR path:*.prod OR path:*.secret OR path:*.private OR path:*.key) AND (access_key OR secret_key OR access_token OR api_key OR apikey OR api_secret OR apiSecret OR app_secret OR application_key OR app_key OR appkey OR auth_token OR authsecret) AND ((xox OR "hooks.slack.com") AND Slack)
+```
 
----
+### 5. Stripe API Keys
+*   **Target:** Live Secret (`sk_live`) and Restricted (`rk_live`) keys.
+```text
+(path:*.xml OR path:*.json OR path:*.properties OR path:*.sql OR path:*.txt OR path:*.log OR path:*.tmp OR path:*.backup OR path:*.bak OR path:*.enc OR path:*.yml OR path:*.yaml OR path:*.toml OR path:*.ini OR path:*.config OR path:*.conf OR path:*.cfg OR path:*.env OR path:*.envrc OR path:*.prod OR path:*.secret OR path:*.private OR path:*.key) AND (access_key OR secret_key OR access_token OR api_key OR apikey OR api_secret OR apiSecret OR app_secret OR application_key OR app_key OR appkey OR auth_token OR authsecret) AND (("sk_live_" OR "rk_live_") AND Stripe)
+```
 
-### 💬 Communication & Social
+### 6. AWS Credentials (IAM & STS)
+*   **Target:** Long-term Access Key ID (`AKIA`) and Session Keys (`ASIA`).
+```text
+(path:*.xml OR path:*.json OR path:*.properties OR path:*.sql OR path:*.txt OR path:*.log OR path:*.tmp OR path:*.backup OR path:*.bak OR path:*.enc OR path:*.yml OR path:*.yaml OR path:*.toml OR path:*.ini OR path:*.config OR path:*.conf OR path:*.cfg OR path:*.env OR path:*.envrc OR path:*.prod OR path:*.secret OR path:*.private OR path:*.key) AND (access_key OR secret_key OR access_token OR api_key OR apikey OR api_secret OR apiSecret OR app_secret OR application_key OR app_key OR appkey OR auth_token OR authsecret) AND ((AKIA OR ASIA) AND (AWS OR Amazon))
+```
 
-#### **Slack**
-*   **Logic:** Slack tokens use specific prefixes: `xoxb-` (Bot), `xoxp-` (User), `xoxs-` (Server).
-*   **GitHub Dork:** `path:*.json AND "xoxb-" AND "slack"`
-*   **Regex:** `/xox[baprs]-[0-9a-zA-Z]{10,48}/`
+### 7. Shopify App Access
+*   **Target:** Admin, Public, and Custom App tokens.
+```text
+(path:*.xml OR path:*.json OR path:*.properties OR path:*.sql OR path:*.txt OR path:*.log OR path:*.tmp OR path:*.backup OR path:*.bak OR path:*.enc OR path:*.yml OR path:*.yaml OR path:*.toml OR path:*.ini OR path:*.config OR path:*.conf OR path:*.cfg OR path:*.env OR path:*.envrc OR path:*.prod OR path:*.secret OR path:*.private OR path:*.key) AND (access_key OR secret_key OR access_token OR api_key OR apikey OR api_secret OR apiSecret OR app_secret OR application_key OR app_key OR appkey OR auth_token OR authsecret) AND (("shpss_" OR "shpat_" OR "shpca_" OR "shppa_") AND Shopify)
+```
 
-#### **Twitter (X)**
-*   **Logic:** Uses a specific format for OAuth and Bearer tokens.
-*   **GitHub Dork:** `"twitter" AND "secret_key" AND [1-9][0-9]`
-*   **Regex:** `/[1-9][0-9]+-[0-9a-zA-Z]{40}/`
+### 8. Square OAuth & Access Tokens
+```text
+(path:*.xml OR path:*.json OR path:*.properties OR path:*.sql OR path:*.txt OR path:*.log OR path:*.tmp OR path:*.backup OR path:*.bak OR path:*.enc OR path:*.yml OR path:*.yaml OR path:*.toml OR path:*.ini OR path:*.config OR path:*.conf OR path:*.cfg OR path:*.env OR path:*.envrc OR path:*.prod OR path:*.secret OR path:*.private OR path:*.key) AND (access_key OR secret_key OR access_token OR api_key OR apikey OR api_secret OR apiSecret OR app_secret OR application_key OR app_key OR appkey OR auth_token OR authsecret) AND (("sq0atp-" OR "sq0csp-") AND (square OR OAuth))
+```
 
-#### **Telegram**
-*   **Logic:** Bot tokens follow a numerical prefix followed by `AA`.
-*   **GitHub Dork:** `"Telegram" AND "Bot" AND [0-9]:AA`
-*   **Regex:** `/[0-9]+:AA[0-9A-Za-z\-_]{33}/`
+### 9. SendGrid & Mailgun (Email Services)
+```text
+(path:*.xml OR path:*.json OR path:*.properties OR path:*.sql OR path:*.txt OR path:*.log OR path:*.tmp OR path:*.backup OR path:*.bak OR path:*.enc OR path:*.yml OR path:*.yaml OR path:*.toml OR path:*.ini OR path:*.config OR path:*.conf OR path:*.cfg OR path:*.env OR path:*.envrc OR path:*.prod OR path:*.secret OR path:*.private OR path:*.key) AND (access_key OR secret_key OR access_token OR api_key OR apikey OR api_secret OR apiSecret OR app_secret OR application_key OR app_key OR appkey OR auth_token OR authsecret) AND ((SG OR key-) AND (sendgrid OR mailgun))
+```
 
----
-
-### 💳 Payments & E-Commerce
-
-#### **Stripe**
-*   **Logic:** Restricted keys start with `rk_live_`, Secret keys start with `sk_live_`.
-*   **GitHub Dork:** `"stripe" AND "sk_live_"`
-*   **Regex:** `/[sr]k_live_[0-9a-zA-Z]{24}/`
-
-#### **Shopify**
-*   **Logic:** Tokens use prefixes like `shpat_` (Access Token) or `shpss_` (Shared Secret).
-*   **GitHub Dork:** `"shopify" AND (shpat OR shpss)`
-*   **Regex:** `/shpat_[a-fA-F0-9]{32}/`
-
-#### **PayPal / Braintree**
-*   **Logic:** Looks for production access tokens.
-*   **GitHub Dork:** `"access_token$production$"`
-*   **Regex:** `/access_token\$production\$[0-9a-z]{16}\$[0-9a-f]{32}/`
-
----
-
-### 🛠️ Developer Tools & DevOps
-
-#### **GitHub Tokens**
-*   **Logic:** `ghp_` (Personal), `gho_` (OAuth), `ghu_` (User), `ghs_` (Server).
-*   **GitHub Dork:** `"ghp_" AND "github_token"`
-*   **Regex:** `/ghp_[a-zA-Z0-9]{36}/`
-
-#### **Heroku**
-*   **Logic:** Uses a UUID-style 32-character hex format.
-*   **GitHub Dork:** `path:*.env AND "HEROKU_API_KEY"`
-*   **Regex:** `/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}/`
-
-#### **PyPI (Python)**
-*   **Logic:** Uses a very long prefix for upload tokens.
-*   **GitHub Dork:** `"pypi-AgEIcHlwaS5vcmc"`
-*   **Regex:** `/pypi-AgEIcHlwaS5vcmc[A-Za-z0-9-_]{50,1000}/`
+### 10. Twilio API Keys
+```text
+(path:*.xml OR path:*.json OR path:*.properties OR path:*.sql OR path:*.txt OR path:*.log OR path:*.tmp OR path:*.backup OR path:*.bak OR path:*.enc OR path:*.yml OR path:*.yaml OR path:*.toml OR path:*.ini OR path:*.config OR path:*.conf OR path:*.cfg OR path:*.env OR path:*.envrc OR path:*.prod OR path:*.secret OR path:*.private OR path:*.key) AND (access_key OR secret_key OR access_token OR api_key OR apikey OR api_secret OR apiSecret OR app_secret OR application_key OR app_key OR appkey OR auth_token OR authsecret) AND (SK AND Twilio)
+```
 
 ---
 
-## ⚡ Advanced Search Modifiers
-Use these on GitHub to narrow down your results:
+## 🔬 Advanced Regex Cheat Sheet
 
-*   **Search by Organization:** `org:microsoft "AIza"`
-*   **Search by User:** `user:octocat "sk-"`
-*   **Exclude certain results:** `NOT "placeholder" NOT "example"`
-*   **Combine everything:** `org:target-org "API_KEY" path:*.env`
+If you are using tools like **Gitleaks**, **TruffleHog**, or **SecretLint**, use these patterns for precision:
+
+| Service | Pattern |
+| :--- | :--- |
+| **Anthropic** | `sk-ant-api03-[a-zA-Z0-9_\-]{93,}` |
+| **Cloudflare** | `[A-Za-z0-9_\-]{40}` (Token) or `[0-9a-f]{37}` (Global) |
+| **npm** | `npm_[A-Za-z0-9]{36}` |
+| **Telegram** | `[0-9]+:AA[0-9A-Za-z\-_]{33}` |
+| **Discord Webhook** | `https://discord\.com/api/webhooks/[0-9]+/[A-Za-z0-9\-_]+` |
+| **Private Keys** | `-----BEGIN ((EC\|PGP\|DSA\|RSA\|OPENSSH) )?PRIVATE KEY-----` |
+
+---
+
+## ⚡ Pro Tips for Researchers
+1.  **Narrow by Organization:** Add `org:TargetCompany` to the query.
+2.  **Filter by Date:** Add `pushed:>2026-01-01` to find fresh leaks.
+3.  **Find Hidden Files:** Secrets are often in files like `.npmrc` or `.dockercfg`.
+4.  **Check Dockerfiles:** Many developers pass secrets in Docker `ENV` commands.
 
 ---
 
-## ⚠️ Ethical & Security Note
-*   **Authorized Use Only:** This guide is for educational and security auditing purposes only. Accessing unauthorized accounts is illegal.
-*   **Secret Scanning:** Most platforms (GitHub, OpenAI, Google) have automated scanners. Many keys found using these methods may already be revoked.
-*   **Protection:** To protect your own code, use `.gitignore` for `.env` files and utilize **Secret Management** tools like AWS Secrets Manager or HashiCorp Vault.
+## ⚖️ Security & Ethical Disclaimer
+This repository is for **security auditing and educational purposes only**. Using these queries to access data without authorization is illegal. If you find a secret belonging to a company, please report it responsibly via their Bug Bounty program or security contact.
 
----
+**To protect yourself:** Use secret scanning in your CI/CD pipeline and never commit `.env` files.
